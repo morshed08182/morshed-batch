@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0d9488">
+    <title>মোর্শেদ স্যার — ব্যাচ ম্যানেজমেন্ট</title>
+    
+    <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Scrollbar for smooth mobile look */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-slide {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center min-h-screen">
+
+    <!-- Main Mobile-Proportioned App Container -->
+    <div class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col shadow-2xl relative overflow-x-hidden pb-20">
+        
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-brand-700 to-emerald-600 text-white px-4 py-4 sticky top-0 z-30 shadow-md">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="header-avatar-box" class="w-10 h-10 rounded-full bg-white/20 border-2 border-white/60 overflow-hidden shrink-0 flex items-center justify-center shadow-sm">
+                        <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="header-teacher-name" class="text-lg font-bold tracking-tight truncate leading-tight">
+                            মোর্শেদ স্যার
+                        </h1>
+                        <p id="header-subtitle" class="text-[11px] text-brand-100 font-medium truncate">ব্যাচ ম্যানেজমেন্ট • হাজিরা ও টিউশন ফি ট্র্যাকার</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="toggleStudentPortalMode()" id="portal-toggle-btn" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 transition active:scale-95 text-[11px] font-bold flex items-center gap-1" title="শিক্ষার্থী পোর্টাল">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        <span id="portal-toggle-label">শিক্ষার্থী মোড</span>
+                    </button>
+                    <button onclick="openSettingsModal()" id="header-settings-btn" class="p-2 rounded-full bg-white/15 hover:bg-white/25 transition active:scale-95" title="সেটিংস ও ব্যাকআপ">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Main Content Area -->
+        <main id="app-content" class="flex-1 p-4 space-y-4 overflow-y-auto">
+            <!-- Rendered by JavaScript -->
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav id="bottom-nav" class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 flex justify-around items-center py-2 px-1 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-brand-700 bg-brand-50 transition">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">ড্যাশবোর্ড</span>
+            </button>
+            <button onclick="switchTab('batches')" id="nav-batches" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 hover:text-brand-600 transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">ব্যাচ</span>
+            </button>
+            <button onclick="switchTab('attendance')" id="nav-attendance" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 hover:text-brand-600 transition">
+                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">হাজিরা</span>
+            </button>
+            <button onclick="switchTab('fees')" id="nav-fees" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 hover:text-brand-600 transition">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">ফি আদায়</span>
+            </button>
+            <button onclick="switchTab('exams')" id="nav-exams" class="nav-btn hidden flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 hover:text-brand-600 transition">
+                <i data-lucide="award" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">পরীক্ষা</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div id="modal-box" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5 shadow-2xl transform transition-all">
+            <!-- Modal content injected via JS -->
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-xl z-50 hidden flex items-center gap-2 toast-slide whitespace-nowrap">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">সফল হয়েছে!</span>
+    </div>
+
+    <!-- Application Logic -->
+    <script type="module">
+        // ==========================================
+        // Cloud Storage (Firebase Firestore) Setup
+        // ==========================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'morshed-sir-batch-app';
+        let db = null;
+        let auth = null;
+        let cloudReady = false;
+        let isApplyingRemoteUpdate = false;
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    // Standalone mode fallback
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'batch_state', 'main');
+                cloudReady = true;
+
+                // Real-time listener: syncs changes across Teacher & Student phones
+                onSnapshot(docRef, (snap) => {
+                    if (snap.exists()) {
+                        const remote = snap.data();
+                        if (remote && remote.payload) {
+                            isApplyingRemoteUpdate = true;
+                            try {
+                                state.data = JSON.parse(remote.payload);
+                                localStorage.setItem(STORAGE_KEY, remote.payload);
+                                if (!state.data.settings) state.data.settings = { enableExams: false };
+                                if (!Array.isArray(state.data.exams)) state.data.exams = [];
+                                if (!Array.isArray(state.data.notes)) state.data.notes = [];
+                                renderApp();
+                            } catch (e) {
+                                console.error('Cloud parse error:', e);
+                            } finally {
+                                isApplyingRemoteUpdate = false;
+                            }
+                        }
+                    } else {
+                        // First time: upload current local data to cloud
+                        pushToCloud();
+                    }
+                }, (error) => {
+                    console.error('Cloud sync error:', error);
+                });
+            } catch (e) {
+                console.error('Firebase init failed:', e);
+            }
+        }
+
+        async function pushToCloud() {
+            if (!cloudReady || !db || !auth || !auth.currentUser || isApplyingRemoteUpdate) return;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'batch_state', 'main');
+                await setDoc(docRef, {
+                    payload: JSON.stringify(state.data),
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error('Cloud save error:', e);
+            }
+        }
+
+        // Expose functions globally for inline HTML handlers
+        window.initCloudSync = initCloudSync;
+        window.pushToCloud = pushToCloud;
+    </script>
+
+    <script>
+        // ==========================================
+        // Bengali Utilities & Constants
+        // ==========================================
+        const BENGALI_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        const BENGALI_MONTHS = [
+            'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+            'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+        ];
+
+        function toBn(num) {
+            if (num === null || num === undefined) return '';
+            return String(num).replace(/\d/g, d => BENGALI_DIGITS[d]);
+        }
+
+        function formatCurrency(amount) {
+            return '৳ ' + toBn(Number(amount || 0).toLocaleString('en-IN'));
+        }
+
+        function getTodayISO() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getCurrentMonthKey() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            return `${year}-${month}`;
+        }
+
+        function formatMonthLabel(monthKey) {
+            const [y, m] = monthKey.split('-');
+            return `${BENGALI_MONTHS[parseInt(m, 10) - 1]} ${toBn(y)}`;
+        }
+
+        function generateId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        }
+
+        // ==========================================
+        // Initial Sample Data (Realistic Bangladesh Context)
+        // ==========================================
+        function getSampleData() {
+            const today = getTodayISO();
+            const curMonth = getCurrentMonthKey();
+            return {
+                batches: [
+                    { id: 'b1', name: 'এইচএসসি ২০২৬ (রসায়ন)', schedule: 'শনি, সোম, বুধ • বিকাল ৪:০০', fee: 1200 },
+                    { id: 'b2', name: 'অনার্স ১ম বর্ষ (অজৈব ও ভৌত)', schedule: 'রবি, মঙ্গল, বৃহঃ • সকাল ৮:০০', fee: 1500 }
+                ],
+                students: [
+                    { id: 's1', batchId: 'b1', roll: '০১', name: 'তানভীর আহমেদ', phone: '01711223344', guardianPhone: '01711223345', fee: 1200, pin: '1234' },
+                    { id: 's2', batchId: 'b1', roll: '০২', name: 'নুসরাত জাহান মিম', phone: '01811223344', guardianPhone: '01811223345', fee: 1200, pin: '1234' },
+                    { id: 's3', batchId: 'b1', roll: '০৩', name: 'সাকিব আল হাসান', phone: '01911223344', guardianPhone: '01911223345', fee: 1000, pin: '1234' },
+                    { id: 's4', batchId: 'b2', roll: '০১', name: 'ফারহানা ইয়াসমিন', phone: '01611223344', guardianPhone: '01611223345', fee: 1500, pin: '1234' },
+                    { id: 's5', batchId: 'b2', roll: '০২', name: 'মেহেদী হাসান রাব্বি', phone: '01511223344', guardianPhone: '01511223345', fee: 1500, pin: '1234' }
+                ],
+                attendance: {
+                    // Format: "batchId_YYYY-MM-DD": { studentId: 'P' | 'A' | 'L' }
+                    [`b1_${today}`]: { s1: 'P', s2: 'P', s3: 'L' },
+                    [`b2_${today}`]: { s4: 'P', s5: 'A' }
+                },
+                payments: [
+                    // Individual payment records
+                    { id: 'p1', studentId: 's1', batchId: 'b1', month: curMonth, amount: 1200, date: today, method: 'বিকাশ', note: 'ডিসেম্বর মাসের ফি পরিশোধিত' },
+                    { id: 'p2', studentId: 's2', batchId: 'b1', month: curMonth, amount: 600, date: today, method: 'নগদ', note: 'আংশিক পরিশোধ' },
+                    { id: 'p3', studentId: 's4', batchId: 'b2', month: curMonth, amount: 1500, date: today, method: 'নগদ অ্যাপ', note: 'পূর্ণ ফি' }
+                ],
+                settings: {
+                    enableExams: false
+                },
+                profile: {
+                    name: 'মোর্শেদ স্যার',
+                    title: 'সহকারী অধ্যাপক, রসায়ন বিভাগ',
+                    institution: 'সরকারি কলেজ',
+                    photo: ''
+                },
+                exams: [],
+                notes: [
+                    // Sample batch PDF/note links
+                    { id: 'n1', batchId: 'b1', title: 'অধ্যায়-২: গুণগত রসায়ন (লেকচার শিট PDF)', url: 'https://drive.google.com/', date: today }
+                ],
+                notices: [
+                    { id: 'nt1', batchId: 'all', title: 'আগামী শুক্রবারের বিশেষ ক্লাস', body: 'আগামী শুক্রবার সকাল ৯:০০ টায় জৈব রসায়নের ওপর বিশেষ রিভিশন ক্লাস হবে। সবাই উপস্থিত থাকবে।', date: today }
+                ],
+                suggestions: []
+            };
+        }
+
+        // ==========================================
+        // State Management & localStorage Persistence
+        // ==========================================
+        const STORAGE_KEY = 'morshed_sir_batch_app_v1';
+        let state = {
+            data: null,
+            activeTab: 'dashboard',
+            selectedBatchId: 'all',
+            searchQuery: '',
+            attendanceBatchId: '',
+            attendanceDate: getTodayISO(),
+            attendanceSubTab: 'take', // 'take' | 'summary'
+            feeBatchId: '',
+            feeMonth: getCurrentMonthKey(),
+            examBatchId: '',
+            selectedExamId: '',
+            portalMode: false, // false = শিক্ষক মোড, true = শিক্ষার্থী মোড
+            loggedInStudentId: null
+        };
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    state.data = JSON.parse(raw);
+                } else {
+                    state.data = getSampleData();
+                    saveData();
+                }
+            } catch (e) {
+                state.data = getSampleData();
+            }
+            if (!state.data.settings) state.data.settings = { enableExams: false };
+            if (!state.data.profile) {
+                state.data.profile = {
+                    name: 'মোর্শেদ স্যার',
+                    title: 'সহকারী অধ্যাপক, রসায়ন বিভাগ',
+                    institution: 'সরকারি কলেজ',
+                    photo: ''
+                };
+            }
+            if (!Array.isArray(state.data.exams)) state.data.exams = [];
+            if (!Array.isArray(state.data.notes)) state.data.notes = [];
+            if (!Array.isArray(state.data.notices)) state.data.notices = [];
+            if (!Array.isArray(state.data.suggestions)) state.data.suggestions = [];
+            if (Array.isArray(state.data.students)) {
+                state.data.students.forEach(s => { if (!s.pin) s.pin = '1234'; });
+            }
+            if (state.data.batches.length > 0) {
+                state.attendanceBatchId = state.data.batches[0].id;
+                state.feeBatchId = state.data.batches[0].id;
+                state.examBatchId = state.data.batches[0].id;
+            }
+            syncExamNavVisibility();
+        }
+
+        function syncExamNavVisibility() {
+            const navExams = document.getElementById('nav-exams');
+            if (!navExams) return;
+            if (state.data && state.data.settings && state.data.settings.enableExams) {
+                navExams.classList.remove('hidden');
+            } else {
+                navExams.classList.add('hidden');
+                if (state.activeTab === 'exams') {
+                    state.activeTab = 'dashboard';
+                }
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+                if (typeof window.pushToCloud === 'function') {
+                    window.pushToCloud();
+                }
+            } catch (e) {
+                showToast('ডেটা সংরক্ষণে সমস্যা হয়েছে!');
+            }
+        }
+
+        // ==========================================
+        // Toast & Modal Helpers
+        // ==========================================
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        function openModal(htmlContent) {
+            const overlay = document.getElementById('modal-overlay');
+            const box = document.getElementById('modal-box');
+            box.innerHTML = htmlContent;
+            overlay.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        // Close modal when clicking outside box
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-overlay') closeModal();
+        });
+
+        // Copy helper safe for iframes/mobile
+        function copyTextToClipboard(text, successMsg = 'কপি করা হয়েছে!') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('কপি করা যায়নি, ম্যানুয়ালি সিলেক্ট করুন');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // Calculation Helpers
+        // ==========================================
+        function getBatchById(id) {
+            return state.data.batches.find(b => b.id === id);
+        }
+
+        function getStudentById(id) {
+            return state.data.students.find(s => s.id === id);
+        }
+
+        function getStudentPaidForMonth(studentId, monthKey) {
+            return state.data.payments
+                .filter(p => p.studentId === studentId && p.month === monthKey)
+                .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        }
+
+        function getTodayAttendanceStats() {
+            const today = getTodayISO();
+            let totalMarked = 0;
+            let presentCount = 0;
+            state.data.batches.forEach(batch => {
+                const rec = state.data.attendance[`${batch.id}_${today}`];
+                if (rec) {
+                    Object.values(rec).forEach(status => {
+                        totalMarked++;
+                        if (status === 'P' || status === 'L') presentCount++;
+                    });
+                }
+            });
+            if (totalMarked === 0) return { pct: 0, marked: 0, present: 0 };
+            return {
+                pct: Math.round((presentCount / totalMarked) * 100),
+                marked: totalMarked,
+                present: presentCount
+            };
+        }
+
+        function getMonthlyFeeStats(monthKey) {
+            let totalExpected = 0;
+            let totalCollected = 0;
+            const unpaidStudents = [];
+
+            state.data.students.forEach(st => {
+                const fee = Number(st.fee || 0);
+                const paid = getStudentPaidForMonth(st.id, monthKey);
+                totalExpected += fee;
+                totalCollected += paid;
+                if (paid < fee) {
+                    unpaidStudents.push({ ...st, paid, due: fee - paid });
+                }
+            });
+
+            return {
+                totalExpected,
+                totalCollected,
+                totalDue: Math.max(0, totalExpected - totalCollected),
+                unpaidStudents
+            };
+        }
+
+        // ==========================================
+        // Navigation
+        // ==========================================
+        function switchTab(tab) {
+            state.activeTab = tab;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-brand-700', 'bg-brand-50');
+                btn.classList.add('text-slate-500');
+            });
+            const activeBtn = document.getElementById(`nav-${tab}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-500');
+                activeBtn.classList.add('text-brand-700', 'bg-brand-50');
+            }
+            renderApp();
+        }
+
+        function renderApp() {
+            syncExamNavVisibility();
+            const container = document.getElementById('app-content');
+            const bottomNav = document.getElementById('bottom-nav');
+            const settingsBtn = document.getElementById('header-settings-btn');
+            const portalLabel = document.getElementById('portal-toggle-label');
+            const subtitle = document.getElementById('header-subtitle');
+            const teacherNameEl = document.getElementById('header-teacher-name');
+            const avatarBox = document.getElementById('header-avatar-box');
+
+            const profile = state.data.profile || { name: 'মোর্শেদ স্যার', title: 'সহকারী অধ্যাপক, রসায়ন বিভাগ', institution: 'সরকারি কলেজ', photo: '' };
+            if (teacherNameEl) teacherNameEl.textContent = profile.name || 'মোর্শেদ স্যার';
+            if (avatarBox) {
+                if (profile.photo) {
+                    avatarBox.innerHTML = `<img src="${profile.photo}" alt="${profile.name}" class="w-full h-full object-cover">`;
+                } else {
+                    avatarBox.innerHTML = `<i data-lucide="user" class="w-5 h-5 text-white"></i>`;
+                }
+            }
+
+            if (state.portalMode) {
+                bottomNav.classList.add('hidden');
+                settingsBtn.classList.add('hidden');
+                portalLabel.textContent = 'শিক্ষক মোড';
+                subtitle.textContent = 'শিক্ষার্থী পোর্টাল • হাজিরা, ফি ও PDF নোট';
+                container.innerHTML = renderStudentPortal();
+                lucide.createIcons();
+                return;
+            } else {
+                bottomNav.classList.remove('hidden');
+                settingsBtn.classList.remove('hidden');
+                portalLabel.textContent = 'শিক্ষার্থী মোড';
+                subtitle.textContent = profile.title ? `${profile.title}${profile.institution ? ' • ' + profile.institution : ''}` : 'ব্যাচ ম্যানেজমেন্ট • হাজিরা ও টিউশন ফি ট্র্যাকার';
+            }
+
+            if (state.activeTab === 'dashboard') {
+                container.innerHTML = renderDashboard();
+            } else if (state.activeTab === 'batches') {
+                container.innerHTML = renderBatchesAndStudents();
+            } else if (state.activeTab === 'attendance') {
+                container.innerHTML = renderAttendance();
+            } else if (state.activeTab === 'fees') {
+                container.innerHTML = renderFees();
+            } else if (state.activeTab === 'exams') {
+                container.innerHTML = renderExams();
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // STUDENT PORTAL MODE (শিক্ষার্থী পোর্টাল)
+        // ==========================================
+        function toggleStudentPortalMode() {
+            state.portalMode = !state.portalMode;
+            renderApp();
+        }
+
+        function renderStudentPortal() {
+            if (!state.loggedInStudentId) {
+                return `
+                    <div class="fade-in py-6 space-y-4">
+                        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 text-center space-y-3">
+                            <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto">
+                                <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-slate-800">শিক্ষার্থী পোর্টালে স্বাগতম</h2>
+                            <p class="text-xs text-slate-500">আপনার মোবাইল নম্বর এবং গোপন PIN (পাসওয়ার্ড) দিয়ে প্রবেশ করুন।</p>
+                            <form onsubmit="studentPortalLogin(event)" class="space-y-3 pt-2 text-left">
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-600 block mb-1">মোবাইল নম্বর *</label>
+                                    <input id="portal-phone" type="tel" required placeholder="যেমন: 01711223344" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-600 block mb-1">গোপন PIN / পাসওয়ার্ড *</label>
+                                    <input id="portal-pin" type="password" inputmode="numeric" required placeholder="যেমন: 1234" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white font-bold text-sm shadow-sm hover:bg-brand-700 active:scale-95 transition">
+                                    প্রবেশ করুন
+                                </button>
+                            </form>
+                            <p class="text-[11px] text-slate-400 pt-1">টেস্ট করতে ব্যবহার করুন: নম্বর <strong>01711223344</strong> ও PIN <strong>1234</strong></p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const st = getStudentById(state.loggedInStudentId);
+            if (!st) {
+                state.loggedInStudentId = null;
+                return renderStudentPortal();
+            }
+
+            const batch = getBatchById(st.batchId);
+            const today = getTodayISO();
+            const curMonth = getCurrentMonthKey();
+            const attKey = `${st.batchId}_${today}`;
+            const todayStatus = (state.data.attendance[attKey] || {})[st.id] || '';
+            const paidThisMonth = getStudentPaidForMonth(st.id, curMonth);
+            const dueThisMonth = Math.max(0, Number(st.fee || 0) - paidThisMonth);
+            const myPayments = state.data.payments.filter(p => p.studentId === st.id).slice().reverse();
+            const batchNotes = (state.data.notes || []).filter(n => n.batchId === st.batchId);
+            const myNotices = (state.data.notices || []).filter(nt => nt.batchId === 'all' || nt.batchId === st.batchId).slice().reverse();
+
+            const noticesHtml = myNotices.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-2">এই মুহূর্তে কোনো নতুন নোটিশ নেই।</p>`
+                : myNotices.map(nt => `
+                    <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-1">
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="text-xs font-bold text-amber-900">${nt.title}</p>
+                            <span class="text-[10px] text-amber-700 font-semibold shrink-0">${nt.date}</span>
+                        </div>
+                        <p class="text-[11px] text-amber-800 leading-relaxed">${nt.body}</p>
+                    </div>
+                `).join('');
+
+            const notesHtml = batchNotes.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-3">আপনার ব্যাচে এখনও কোনো পিডিএফ নোট যুক্ত করা হয়নি।</p>`
+                : batchNotes.map(n => `
+                    <a href="${n.url}" target="_blank" rel="noopener" class="flex items-center justify-between gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl hover:bg-brand-50 hover:border-brand-200 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">${n.title}</p>
+                                <p class="text-[10px] text-slate-500">${n.date}</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-semibold shrink-0">ডাউনলোড</span>
+                    </a>
+                `).join('');
+
+            const paymentsHtml = myPayments.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-3">এখনও কোনো ফি এন্ট্রি নেই।</p>`
+                : myPayments.slice(0, 6).map(p => `
+                    <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-xs">
+                        <div>
+                            <p class="font-bold text-slate-800">${formatMonthLabel(p.month)} • ${formatCurrency(p.amount)}</p>
+                            <p class="text-[10px] text-slate-500">${p.date} • ${p.method}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">জমা হয়েছে</span>
+                    </div>
+                `).join('');
+
+            return `
+                <div class="space-y-4 fade-in pb-6">
+                    <!-- Student Profile Card -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-semibold text-brand-600">${batch ? batch.name : ''}</p>
+                            <h2 class="text-base font-bold text-slate-800 truncate">${st.name} ${st.roll ? `(রোল: ${st.roll})` : ''}</h2>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="openChangePinModal('${st.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> PIN
+                            </button>
+                            <button onclick="studentPortalLogout()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold flex items-center gap-1">
+                                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> বের হন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Today Attendance Status (Read-Only) -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-700">আজকের হাজিরা (${today})</p>
+                            <p class="text-[11px] text-slate-500">শুধুমাত্র দেখার জন্য (Read-Only)</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${todayStatus === 'P' ? 'bg-emerald-100 text-emerald-700' : todayStatus === 'A' ? 'bg-rose-100 text-rose-700' : todayStatus === 'L' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}">
+                            ${todayStatus === 'P' ? 'উপস্থিত (P)' : todayStatus === 'A' ? 'অনুপস্থিত (A)' : todayStatus === 'L' ? 'বিলম্ব (L)' : 'এন্ট্রি হয়নি'}
+                        </span>
+                    </div>
+
+                    <!-- Tuition Fee Summary -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-800">${formatMonthLabel(curMonth)} মাসের ফি</h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${dueThisMonth === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${dueThisMonth === 0 ? 'পরিশোধিত' : 'বকেয়া আছে'}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+                                <p class="text-[10px] text-slate-500 font-semibold">মাসিক ফি</p>
+                                <p class="text-xs font-bold text-slate-800">${formatCurrency(st.fee)}</p>
+                            </div>
+                            <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-100">
+                                <p class="text-[10px] text-emerald-700 font-semibold">জমা হয়েছে</p>
+                                <p class="text-xs font-bold text-emerald-700">${formatCurrency(paidThisMonth)}</p>
+                            </div>
+                            <div class="bg-rose-50 p-2 rounded-xl border border-rose-100">
+                                <p class="text-[10px] text-rose-700 font-semibold">বকেয়া</p>
+                                <p class="text-xs font-bold text-rose-700">${formatCurrency(dueThisMonth)}</p>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5 pt-1">
+                            <p class="text-xs font-bold text-slate-700">সাম্প্রতিক পেমেন্ট ইতিহাস</p>
+                            ${paymentsHtml}
+                        </div>
+                    </div>
+
+                    <!-- Batch PDF Notes -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="file-text" class="w-4 h-4 text-rose-500"></i> ব্যাচের PDF নোট ও লেকচার শিট (${batch ? batch.name : ''})
+                        </h3>
+                        <div class="space-y-2">
+                            ${notesHtml}
+                        </div>
+                    </div>
+
+                    <!-- Notice Board -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="megaphone" class="w-4 h-4 text-amber-500"></i> নোটিশ বোর্ড
+                        </h3>
+                        <div class="space-y-2">
+                            ${noticesHtml}
+                        </div>
+                    </div>
+
+                    <!-- Suggestion Box -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="message-square-plus" class="w-4 h-4 text-brand-600"></i> পরামর্শ বক্স (স্যারকে জানান)
+                        </h3>
+                        <form onsubmit="submitStudentSuggestion(event, '${st.id}')" class="space-y-2.5">
+                            <textarea id="student-suggestion-text" rows="3" required placeholder="আপনার যেকোনো মতামত, সমস্যা বা পরামর্শ এখানে লিখুন..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                            <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+                                <input id="student-suggestion-anon" type="checkbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                                নাম গোপন রেখে পাঠান
+                            </label>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-xs hover:bg-brand-700 active:scale-95 transition">
+                                পরামর্শ পাঠান
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitStudentSuggestion(e, studentId) {
+            e.preventDefault();
+            const st = getStudentById(studentId);
+            const text = document.getElementById('student-suggestion-text').value.trim();
+            const isAnon = document.getElementById('student-suggestion-anon').checked;
+            if (!text) return;
+            if (!Array.isArray(state.data.suggestions)) state.data.suggestions = [];
+            state.data.suggestions.push({
+                id: generateId('sg'),
+                batchId: st ? st.batchId : '',
+                studentName: isAnon ? 'নাম গোপন রাখা হয়েছে' : (st ? st.name : 'অজানা'),
+                text,
+                date: getTodayISO()
+            });
+            saveData();
+            document.getElementById('student-suggestion-text').value = '';
+            showToast('আপনার পরামর্শ সফলভাবে স্যারের কাছে পাঠানো হয়েছে!');
+        }
+
+        function studentPortalLogin(e) {
+            e.preventDefault();
+            const phone = document.getElementById('portal-phone').value.trim().replace(/[^0-9]/g, '');
+            const pin = document.getElementById('portal-pin').value.trim();
+            const found = state.data.students.find(s =>
+                ((s.phone && s.phone.replace(/[^0-9]/g, '') === phone) ||
+                (s.guardianPhone && s.guardianPhone.replace(/[^0-9]/g, '') === phone)) &&
+                String(s.pin || '1234') === pin
+            );
+            if (!found) {
+                showToast('মোবাইল নম্বর অথবা গোপন PIN সঠিক নয়!');
+                return;
+            }
+            state.loggedInStudentId = found.id;
+            renderApp();
+            showToast(`স্বাগতম, ${found.name}!`);
+        }
+
+        function studentPortalLogout() {
+            state.loggedInStudentId = null;
+            renderApp();
+        }
+
+        function openChangePinModal(studentId) {
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">গোপন PIN পরিবর্তন করুন</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveNewStudentPin(event, '${studentId}')" class="space-y-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">বর্তমান PIN *</label>
+                        <input id="pin-old" type="password" inputmode="numeric" required placeholder="বর্তমান PIN লিখুন" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">নতুন PIN (কমপক্ষে ৪ সংখ্যা) *</label>
+                        <input id="pin-new" type="password" inputmode="numeric" required minlength="4" placeholder="নতুন PIN লিখুন" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">নতুন PIN নিশ্চিত করুন *</label>
+                        <input id="pin-confirm" type="password" inputmode="numeric" required minlength="4" placeholder="নতুন PIN আবার লিখুন" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white font-bold text-sm mt-2 shadow-sm hover:bg-brand-700">PIN পরিবর্তন করুন</button>
+                </form>
+            `);
+        }
+
+        function saveNewStudentPin(e, studentId) {
+            e.preventDefault();
+            const st = getStudentById(studentId);
+            if (!st) return;
+            const oldPin = document.getElementById('pin-old').value.trim();
+            const newPin = document.getElementById('pin-new').value.trim();
+            const confirmPin = document.getElementById('pin-confirm').value.trim();
+
+            if (String(st.pin || '1234') !== oldPin) {
+                showToast('বর্তমান PIN সঠিক নয়!');
+                return;
+            }
+            if (newPin !== confirmPin) {
+                showToast('নতুন দুটি PIN মিলেনি!');
+                return;
+            }
+            st.pin = newPin;
+            saveData();
+            closeModal();
+            showToast('আপনার গোপন PIN সফলভাবে পরিবর্তন হয়েছে!');
+        }
+
+        // ==========================================
+        // TAB 1: DASHBOARD (ড্যাশবোর্ড)
+        // ==========================================
+        function renderDashboard() {
+            const curMonth = getCurrentMonthKey();
+            const attStats = getTodayAttendanceStats();
+            const feeStats = getMonthlyFeeStats(curMonth);
+
+            const unpaidHtml = feeStats.unpaidStudents.length === 0
+                ? `<div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl text-center text-emerald-700 text-sm font-semibold">অভিনন্দন! চলতি মাসে কারো বকেয়া নেই।</div>`
+                : feeStats.unpaidStudents.slice(0, 6).map(st => {
+                    const batch = getBatchById(st.batchId);
+                    return `
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">${st.name}</h4>
+                                <p class="text-[11px] text-slate-500 truncate">${batch ? batch.name : ''} • বকেয়া: <span class="text-rose-600 font-bold">${formatCurrency(st.due)}</span></p>
+                            </div>
+                            <button onclick="openPaymentModal('${st.id}', '${curMonth}')" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0 hover:bg-brand-700 active:scale-95 transition">
+                                ফি নিন
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+            return `
+                <div class="space-y-4 fade-in">
+                    <!-- Quick Stats Grid -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
+                            <p class="text-xs font-semibold text-slate-500">মোট শিক্ষার্থী</p>
+                            <p class="text-2xl font-bold text-slate-800 mt-1">${toBn(state.data.students.length)}</p>
+                            <p class="text-[11px] text-brand-600 font-semibold mt-0.5">${toBn(state.data.batches.length)} টি ব্যাচ</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
+                            <p class="text-xs font-semibold text-slate-500">আজকের উপস্থিতি</p>
+                            <p class="text-2xl font-bold text-emerald-600 mt-1">${toBn(attStats.pct)}%</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${toBn(attStats.present)}/${toBn(attStats.marked)} জন</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
+                            <p class="text-xs font-semibold text-slate-500">আদায় (${formatMonthLabel(curMonth)})</p>
+                            <p class="text-lg font-bold text-emerald-700 mt-1">${formatCurrency(feeStats.totalCollected)}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">লক্ষ্য: ${formatCurrency(feeStats.totalExpected)}</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
+                            <p class="text-xs font-semibold text-slate-500">বকেয়া ফি</p>
+                            <p class="text-lg font-bold text-rose-600 mt-1">${formatCurrency(feeStats.totalDue)}</p>
+                            <p class="text-[11px] text-rose-500 font-semibold mt-0.5">${toBn(feeStats.unpaidStudents.length)} জন বাকি</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="switchTab('attendance')" class="py-3 px-4 rounded-2xl bg-brand-600 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i data-lucide="calendar-check-2" class="w-4 h-4"></i> হাজিরা নিন
+                        </button>
+                        <button onclick="switchTab('fees')" class="py-3 px-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i data-lucide="wallet" class="w-4 h-4"></i> ফি এন্ট্রি
+                        </button>
+                    </div>
+
+                    <!-- Portal Features Quick Access (PDF, Notice, Suggestions) -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="openNotesManagerModal()" class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold flex flex-col items-center justify-center gap-1 shadow-xs active:scale-95 transition">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            <span>ব্যাচ PDF</span>
+                        </button>
+                        <button onclick="openNoticeManagerModal()" class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex flex-col items-center justify-center gap-1 shadow-xs active:scale-95 transition">
+                            <i data-lucide="megaphone" class="w-4 h-4"></i>
+                            <span>নোটিশ বোর্ড</span>
+                        </button>
+                        <button onclick="openSuggestionsManagerModal()" class="p-2.5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold flex flex-col items-center justify-center gap-1 shadow-xs active:scale-95 transition">
+                            <i data-lucide="message-square-text" class="w-4 h-4"></i>
+                            <span>পরামর্শ (${toBn((state.data.suggestions || []).length)})</span>
+                        </button>
+                    </div>
+
+                    <!-- Due Students List -->
+                    <div class="space-y-2.5 pt-1">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-800">বকেয়া থাকা শিক্ষার্থী (${toBn(feeStats.unpaidStudents.length)})</h3>
+                            <button onclick="switchTab('fees')" class="text-xs font-semibold text-brand-700 hover:underline">সব দেখুন</button>
+                        </div>
+                        ${unpaidHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // TAB 2: BATCHES & STUDENTS (ব্যাচ ও শিক্ষার্থী)
+        // ==========================================
+        function renderBatchesAndStudents() {
+            const batchesHtml = state.data.batches.map(b => {
+                const count = state.data.students.filter(s => s.batchId === b.id).length;
+                const isSelected = state.selectedBatchId === b.id;
+                return `
+                    <div class="min-w-[210px] p-3.5 rounded-2xl border transition cursor-pointer ${isSelected ? 'bg-brand-600 text-white border-brand-600 shadow-md' : 'bg-white text-slate-800 border-slate-200 shadow-xs'}" onclick="selectBatchFilter('${b.id}')">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-sm leading-snug">${b.name}</h4>
+                            <div class="flex gap-1" onclick="event.stopPropagation()">
+                                <button onclick="openBatchModal('${b.id}')" class="p-1 rounded-lg ${isSelected ? 'hover:bg-white/20 text-white' : 'hover:bg-slate-100 text-slate-500'}">
+                                    <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteBatch('${b.id}')" class="p-1 rounded-lg ${isSelected ? 'hover:bg-white/20 text-white' : 'hover:bg-rose-50 text-rose-500'}">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] mt-1 ${isSelected ? 'text-brand-100' : 'text-slate-500'}">${b.schedule}</p>
+                        <div class="flex items-center justify-between mt-3 pt-2 border-t ${isSelected ? 'border-white/20 text-brand-50' : 'border-slate-100 text-slate-600'} text-xs font-semibold">
+                            <span>${toBn(count)} জন শিক্ষার্থী</span>
+                            <span>${formatCurrency(b.fee)}/মাস</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Filter Students
+            const filteredStudents = state.data.students.filter(s => {
+                const matchBatch = state.selectedBatchId === 'all' || s.batchId === state.selectedBatchId;
+                const q = state.searchQuery.trim().toLowerCase();
+                const matchQuery = !q || s.name.toLowerCase().includes(q) || (s.phone && s.phone.includes(q)) || (s.guardianPhone && s.guardianPhone.includes(q));
+                return matchBatch && matchQuery;
+            });
+
+            const studentsHtml = filteredStudents.length === 0
+                ? `<div class="text-center py-8 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-300">কোনো শিক্ষার্থী পাওয়া যায়নি।</div>`
+                : filteredStudents.map(st => {
+                    const batch = getBatchById(st.batchId);
+                    const sPhone = st.phone || '';
+                    const gPhone = st.guardianPhone || '';
+                    return `
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                            <div class="flex items-start justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-full bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-100">
+                                        ${st.roll || '—'}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-800">${st.name}</h4>
+                                        <p class="text-[11px] text-slate-500">${batch ? batch.name : 'ব্যাচ নেই'} • ফি: ${formatCurrency(st.fee)}</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button onclick="openStudentModal('${st.id}')" class="p-1.5 rounded-lg bg-slate-50 text-slate-600 hover:bg-slate-100">
+                                        <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="deleteStudent('${st.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs text-slate-600 flex items-center gap-1 min-w-0 truncate">
+                                        <i data-lucide="user" class="w-3 h-3 text-brand-600 shrink-0"></i> শিক্ষার্থী: <span class="font-medium text-slate-800">${sPhone || 'নেই'}</span>
+                                    </span>
+                                    ${sPhone ? `
+                                        <div class="flex gap-1 shrink-0">
+                                            <a href="tel:${sPhone}" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-600 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="phone-call" class="w-3 h-3"></i> কল</a>
+                                            <a href="sms:${sPhone}" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="message-square" class="w-3 h-3"></i> SMS</a>
+                                            <a href="https://wa.me/88${sPhone.replace(/[^0-9]/g, '')}" target="_blank" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="message-circle" class="w-3 h-3"></i> WA</a>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs text-slate-600 flex items-center gap-1 min-w-0 truncate">
+                                        <i data-lucide="phone" class="w-3 h-3 text-slate-500 shrink-0"></i> অভিভাবক: <span class="font-medium text-slate-800">${gPhone || 'নেই'}</span>
+                                    </span>
+                                    ${gPhone ? `
+                                        <div class="flex gap-1 shrink-0">
+                                            <a href="tel:${gPhone}" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-600 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="phone-call" class="w-3 h-3"></i> কল</a>
+                                            <a href="sms:${gPhone}" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="message-square" class="w-3 h-3"></i> SMS</a>
+                                            <a href="https://wa.me/88${gPhone.replace(/[^0-9]/g, '')}" target="_blank" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="message-circle" class="w-3 h-3"></i> WA</a>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            return `
+                <div class="space-y-4 fade-in">
+                    <!-- Batches Header & Horizontal Scroller -->
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-slate-800">ব্যাচসমূহ (${toBn(state.data.batches.length)})</h2>
+                        <button onclick="openBatchModal()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold flex items-center gap-1 shadow-xs active:scale-95 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> নতুন ব্যাচ
+                        </button>
+                    </div>
+                    <div class="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4">
+                        <div class="min-w-[90px] p-3.5 rounded-2xl border flex flex-col justify-center items-center cursor-pointer transition ${state.selectedBatchId === 'all' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-200'}" onclick="selectBatchFilter('all')">
+                            <span class="text-lg font-bold">${toBn(state.data.students.length)}</span>
+                            <span class="text-[11px] font-semibold">সকল ব্যাচ</span>
+                        </div>
+                        ${batchesHtml}
+                    </div>
+
+                    <!-- Students Header & Search -->
+                    <div class="flex items-center justify-between pt-1">
+                        <h2 class="text-base font-bold text-slate-800">শিক্ষার্থী তালিকা (${toBn(filteredStudents.length)})</h2>
+                        <button onclick="openStudentModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1 shadow-xs active:scale-95 transition">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> শিক্ষার্থী যুক্ত
+                        </button>
+                    </div>
+
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" value="${state.searchQuery}" oninput="handleSearch(this.value)" placeholder="নাম বা মোবাইল নম্বর দিয়ে খুঁজুন..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${studentsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectBatchFilter(id) {
+            state.selectedBatchId = id;
+            renderApp();
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val;
+            renderApp();
+        }
+
+        // ==========================================
+        // TAB 3: ATTENDANCE (হাজিরা)
+        // ==========================================
+        function renderAttendance() {
+            const batches = state.data.batches;
+            if (batches.length === 0) {
+                return `<div class="text-center py-12 text-slate-500 text-sm">প্রথমে একটি ব্যাচ তৈরি করুন।</div>`;
+            }
+            if (!state.attendanceBatchId || !getBatchById(state.attendanceBatchId)) {
+                state.attendanceBatchId = batches[0].id;
+            }
+
+            const batchOptions = batches.map(b => `<option value="${b.id}" ${b.id === state.attendanceBatchId ? 'selected' : ''}>${b.name}</option>`).join('');
+            const students = state.data.students.filter(s => s.batchId === state.attendanceBatchId);
+            const recordKey = `${state.attendanceBatchId}_${state.attendanceDate}`;
+            const currentRec = state.data.attendance[recordKey] || {};
+
+            let contentHtml = '';
+            if (state.attendanceSubTab === 'take') {
+                const listHtml = students.length === 0
+                    ? `<div class="text-center py-8 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-300">এই ব্যাচে কোনো শিক্ষার্থী নেই।</div>`
+                    : students.map(st => {
+                        const status = currentRec[st.id] || '';
+                        return `
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-sm text-slate-800 truncate">${st.roll ? st.roll + '. ' : ''}${st.name}</p>
+                                    <p class="text-[11px] text-slate-500">${st.phone || ''}</p>
+                                </div>
+                                <div class="flex gap-1.5 shrink-0">
+                                    <button onclick="setAttendanceStatus('${st.id}', 'P')" class="w-10 h-10 rounded-xl font-bold text-xs border transition active:scale-95 ${status === 'P' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'}">উপ<br>(P)</button>
+                                    <button onclick="setAttendanceStatus('${st.id}', 'A')" class="w-10 h-10 rounded-xl font-bold text-xs border transition active:scale-95 ${status === 'A' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'}">অনু<br>(A)</button>
+                                    <button onclick="setAttendanceStatus('${st.id}', 'L')" class="w-10 h-10 rounded-xl font-bold text-xs border transition active:scale-95 ${status === 'L' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'}">বিল<br>(L)</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                contentHtml = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">মোট শিক্ষার্থী: ${toBn(students.length)} জন</span>
+                        <button onclick="markAllPresent()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold active:scale-95 transition">
+                            সবাইকে উপস্থিত করুন
+                        </button>
+                    </div>
+                    <div class="space-y-2.5">${listHtml}</div>
+                    ${students.length > 0 ? `
+                        <button onclick="saveAttendanceConfirmed()" class="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm shadow-md hover:bg-brand-700 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i> হাজিরা সংরক্ষণ করুন
+                        </button>
+                    ` : ''}
+                `;
+            } else {
+                // Monthly Summary Sub-tab
+                const monthPrefix = state.attendanceDate.substring(0, 7);
+                const summaryHtml = students.length === 0
+                    ? `<div class="text-center py-8 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-300">কোনো শিক্ষার্থী নেই।</div>`
+                    : students.map(st => {
+                        let p = 0, a = 0, l = 0;
+                        Object.entries(state.data.attendance).forEach(([key, rec]) => {
+                            if (key.startsWith(`${state.attendanceBatchId}_${monthPrefix}`)) {
+                                if (rec[st.id] === 'P') p++;
+                                else if (rec[st.id] === 'A') a++;
+                                else if (rec[st.id] === 'L') l++;
+                            }
+                        });
+                        const total = p + a + l;
+                        const pct = total > 0 ? Math.round(((p + l) / total) * 100) : 0;
+                        return `
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
+                                <div class="flex items-center justify-between mb-2">
+                                    <p class="font-bold text-sm text-slate-800">${st.name}</p>
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-bold ${pct >= 75 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${toBn(pct)}%</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                                    <div class="bg-emerald-50 text-emerald-700 py-1.5 rounded-lg font-semibold">উপস্থিত: ${toBn(p)}</div>
+                                    <div class="bg-rose-50 text-rose-700 py-1.5 rounded-lg font-semibold">অনুপস্থিত: ${toBn(a)}</div>
+                                    <div class="bg-amber-50 text-amber-700 py-1.5 rounded-lg font-semibold">বিলম্ব: ${toBn(l)}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                contentHtml = `
+                    <p class="text-xs font-semibold text-slate-500 px-1">${formatMonthLabel(monthPrefix)} মাসের উপস্থিতির সারসংক্ষেপ</p>
+                    <div class="space-y-2.5">${summaryHtml}</div>
+                `;
+            }
+
+            return `
+                <div class="space-y-4 fade-in">
+                    <!-- Controls -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">ব্যাচ নির্বাচন</label>
+                                <select onchange="changeAttendanceBatch(this.value)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    ${batchOptions}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">তারিখ</label>
+                                <input type="date" value="${state.attendanceDate}" onchange="changeAttendanceDate(this.value)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="setAttendanceSubTab('take')" class="py-2 rounded-xl text-xs font-bold transition ${state.attendanceSubTab === 'take' ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600'}">হাজিরা নিন</button>
+                            <button onclick="setAttendanceSubTab('summary')" class="py-2 rounded-xl text-xs font-bold transition ${state.attendanceSubTab === 'summary' ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600'}">মাসিক সারসংক্ষেপ</button>
+                        </div>
+                    </div>
+
+                    ${contentHtml}
+                </div>
+            `;
+        }
+
+        function changeAttendanceBatch(id) { state.attendanceBatchId = id; renderApp(); }
+        function changeAttendanceDate(date) { state.attendanceDate = date; renderApp(); }
+        function setAttendanceSubTab(tab) { state.attendanceSubTab = tab; renderApp(); }
+
+        function setAttendanceStatus(studentId, status) {
+            const key = `${state.attendanceBatchId}_${state.attendanceDate}`;
+            if (!state.data.attendance[key]) state.data.attendance[key] = {};
+            state.data.attendance[key][studentId] = status;
+            saveData();
+            renderApp();
+        }
+
+        function markAllPresent() {
+            const key = `${state.attendanceBatchId}_${state.attendanceDate}`;
+            if (!state.data.attendance[key]) state.data.attendance[key] = {};
+            state.data.students.filter(s => s.batchId === state.attendanceBatchId).forEach(st => {
+                state.data.attendance[key][st.id] = 'P';
+            });
+            saveData();
+            renderApp();
+            showToast('সবাইকে উপস্থিত চিহ্নিত করা হয়েছে');
+        }
+
+        function saveAttendanceConfirmed() {
+            saveData();
+            showToast('হাজিরা সফলভাবে সংরক্ষণ করা হয়েছে!');
+        }
+
+        // ==========================================
+        // TAB 4: FEES (ফি আদায়)
+        // ==========================================
+        function renderFees() {
+            const batches = state.data.batches;
+            if (batches.length === 0) {
+                return `<div class="text-center py-12 text-slate-500 text-sm">প্রথমে একটি ব্যাচ তৈরি করুন।</div>`;
+            }
+            if (!state.feeBatchId || !getBatchById(state.feeBatchId)) {
+                state.feeBatchId = batches[0].id;
+            }
+
+            const batchOptions = batches.map(b => `<option value="${b.id}" ${b.id === state.feeBatchId ? 'selected' : ''}>${b.name}</option>`).join('');
+            const students = state.data.students.filter(s => s.batchId === state.feeBatchId);
+
+            let batchExpected = 0;
+            let batchCollected = 0;
+
+            const listHtml = students.length === 0
+                ? `<div class="text-center py-8 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-300">এই ব্যাচে কোনো শিক্ষার্থী নেই।</div>`
+                : students.map(st => {
+                    const fee = Number(st.fee || 0);
+                    const paid = getStudentPaidForMonth(st.id, state.feeMonth);
+                    const due = Math.max(0, fee - paid);
+                    batchExpected += fee;
+                    batchCollected += paid;
+
+                    let badge = '';
+                    if (paid >= fee && fee > 0) {
+                        badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">পরিশোধিত</span>`;
+                    } else if (paid > 0 && paid < fee) {
+                        badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">আংশিক</span>`;
+                    } else {
+                        badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">বকেয়া</span>`;
+                    }
+
+                    return `
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h4 class="font-bold text-sm text-slate-800">${st.roll ? st.roll + '. ' : ''}${st.name}</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">ফি: ${formatCurrency(fee)} • জমা: <span class="text-emerald-700 font-semibold">${formatCurrency(paid)}</span> • বকেয়া: <span class="text-rose-600 font-semibold">${formatCurrency(due)}</span></p>
+                                </div>
+                                ${badge}
+                            </div>
+                            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                                ${paid > 0 ? `
+                                    <button onclick="openPaymentHistoryModal('${st.id}', '${state.feeMonth}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 text-xs font-semibold flex items-center gap-1 hover:bg-amber-100 transition">
+                                        <i data-lucide="history" class="w-3.5 h-3.5"></i> এন্ট্রি/এডিট
+                                    </button>
+                                    <button onclick="openReceiptModal('${st.id}', '${state.feeMonth}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1 hover:bg-slate-200 transition">
+                                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i> রসিদ
+                                    </button>
+                                ` : ''}
+                                <button onclick="openPaymentModal('${st.id}', '${state.feeMonth}')" class="px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1 shadow-xs hover:bg-brand-700 active:scale-95 transition">
+                                    <i data-lucide="wallet" class="w-3.5 h-3.5"></i> ফি এন্ট্রি
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            const batchDue = Math.max(0, batchExpected - batchCollected);
+
+            return `
+                <div class="space-y-4 fade-in">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">ব্যাচ নির্বাচন</label>
+                                <select onchange="changeFeeBatch(this.value)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    ${batchOptions}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">মাস</label>
+                                <input type="month" value="${state.feeMonth}" onchange="changeFeeMonth(this.value)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                            <div class="bg-slate-50 border border-slate-100 p-2 rounded-xl">
+                                <p class="text-[10px] text-slate-500 font-semibold">মোট প্রাপ্য</p>
+                                <p class="text-xs font-bold text-slate-800">${formatCurrency(batchExpected)}</p>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-100 p-2 rounded-xl">
+                                <p class="text-[10px] text-emerald-700 font-semibold">আদায়কৃত</p>
+                                <p class="text-xs font-bold text-emerald-700">${formatCurrency(batchCollected)}</p>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-100 p-2 rounded-xl">
+                                <p class="text-[10px] text-rose-700 font-semibold">বকেয়া</p>
+                                <p class="text-xs font-bold text-rose-700">${formatCurrency(batchDue)}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5">${listHtml}</div>
+                </div>
+            `;
+        }
+
+        // Payment Modal (Add or Edit Manual Entry)
+        function openPaymentModal(studentId, monthKey, paymentId = null) {
+            const st = getStudentById(studentId);
+            if (!st) return;
+            const existing = paymentId ? state.data.payments.find(p => p.id === paymentId) : null;
+            const targetMonth = existing ? existing.month : monthKey;
+            const paid = getStudentPaidForMonth(studentId, targetMonth);
+            const due = Math.max(0, Number(st.fee) - paid);
+            const defaultAmount = existing ? existing.amount : (due > 0 ? due : st.fee);
+
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">${existing ? 'ফি এন্ট্রি সম্পাদনা করুন' : 'ম্যানুয়াল ফি এন্ট্রি'}</h3>
+                        <p class="text-xs text-slate-500">${st.name} • ${formatMonthLabel(targetMonth)}</p>
+                    </div>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="savePaymentForm(event, '${studentId}', '${st.batchId}', '${paymentId || ''}')" class="space-y-3">
+                    <div class="bg-brand-50 border border-brand-100 p-3 rounded-xl flex justify-between text-xs font-semibold text-brand-800">
+                        <span>নির্ধারিত ফি: ${formatCurrency(st.fee)}</span>
+                        <span>বর্তমান বকেয়া: ${formatCurrency(due)}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">জমার পরিমাণ (৳) *</label>
+                            <input id="pay-amount" type="number" required min="1" value="${defaultAmount}" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">যে মাসের ফি *</label>
+                            <input id="pay-month" type="month" required value="${targetMonth}" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">তারিখ *</label>
+                            <input id="pay-date" type="date" required value="${existing ? existing.date : getTodayISO()}" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">মাধ্যম</label>
+                            <select id="pay-method" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                                <option value="নগদ" ${existing?.method === 'নগদ' ? 'selected' : ''}>নগদ (ক্যাশ)</option>
+                                <option value="বিকাশ" ${existing?.method === 'বিকাশ' ? 'selected' : ''}>বিকাশ</option>
+                                <option value="নগদ অ্যাপ" ${existing?.method === 'নগদ অ্যাপ' ? 'selected' : ''}>নগদ অ্যাপ</option>
+                                <option value="রকেট/ব্যাংক" ${existing?.method === 'রকেট/ব্যাংক' ? 'selected' : ''}>রকেট/ব্যাংক</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">মন্তব্য / ডিসকাউন্ট নোট (ঐচ্ছিক)</label>
+                        <input id="pay-note" type="text" value="${existing?.note || ''}" placeholder="যেমন: আংশিক, পূর্ণ বা ২০০৳ ছাড়" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm mt-2 shadow-sm hover:bg-emerald-700">${existing ? 'পরিবর্তন সংরক্ষণ করুন' : 'পেমেন্ট নিশ্চিত করুন'}</button>
+                </form>
+            `);
+        }
+
+        function savePaymentForm(e, studentId, batchId, paymentId = '') {
+            e.preventDefault();
+            const monthKey = document.getElementById('pay-month').value;
+            const payload = {
+                studentId,
+                batchId,
+                month: monthKey,
+                amount: Number(document.getElementById('pay-amount').value),
+                date: document.getElementById('pay-date').value,
+                method: document.getElementById('pay-method').value,
+                note: document.getElementById('pay-note').value.trim()
+            };
+            if (paymentId) {
+                const idx = state.data.payments.findIndex(p => p.id === paymentId);
+                if (idx > -1) state.data.payments[idx] = { ...state.data.payments[idx], ...payload };
+                showToast('ফি এন্ট্রি আপডেট করা হয়েছে!');
+            } else {
+                state.data.payments.push({ id: generateId('p'), ...payload });
+                showToast('ফি সফলভাবে এন্ট্রি করা হয়েছে!');
+            }
+            saveData();
+            closeModal();
+            renderApp();
+            openReceiptModal(studentId, monthKey);
+        }
+
+        function openPaymentHistoryModal(studentId, monthKey) {
+            const st = getStudentById(studentId);
+            if (!st) return;
+            const payments = state.data.payments.filter(p => p.studentId === studentId && p.month === monthKey);
+            const listHtml = payments.length === 0
+                ? `<p class="text-sm text-slate-500 text-center py-4">এই মাসে কোনো এন্ট্রি নেই।</p>`
+                : payments.map(p => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">${formatCurrency(p.amount)} <span class="text-xs font-medium text-brand-700">(${p.method})</span></p>
+                            <p class="text-[11px] text-slate-500">${p.date}${p.note ? ' • ' + p.note : ''}</p>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button onclick="openPaymentModal('${studentId}', '${monthKey}', '${p.id}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100" title="এডিট"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deletePaymentEntry('${p.id}', '${studentId}', '${monthKey}')" class="p-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100" title="ডিলিট"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+
+            openModal(`
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">ফি এন্ট্রি তালিকা</h3>
+                        <p class="text-xs text-slate-500">${st.name} • ${formatMonthLabel(monthKey)}</p>
+                    </div>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="space-y-2 max-h-60 overflow-y-auto">${listHtml}</div>
+                <button onclick="openPaymentModal('${studentId}', '${monthKey}')" class="w-full py-2.5 mt-4 rounded-xl bg-brand-600 text-white text-xs font-bold">+ নতুন ফি এন্ট্রি যোগ করুন</button>
+            `);
+        }
+
+        function deletePaymentEntry(paymentId, studentId, monthKey) {
+            state.data.payments = state.data.payments.filter(p => p.id !== paymentId);
+            saveData();
+            renderApp();
+            showToast('ফি এন্ট্রি মুছে ফেলা হয়েছে!');
+            openPaymentHistoryModal(studentId, monthKey);
+        }
+
+        function changeFeeBatch(id) { state.feeBatchId = id; renderApp(); }
+        function changeFeeMonth(m) { state.feeMonth = m; renderApp(); }
+
+        // ==========================================
+        // MODALS: Batch, Student, Payment, Receipt, Settings
+        // ==========================================
+        function openBatchModal(batchId = null) {
+            const batch = batchId ? getBatchById(batchId) : { name: '', schedule: '', fee: 1200 };
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">${batchId ? 'ব্যাচ সম্পাদনা করুন' : 'নতুন ব্যাচ তৈরি করুন'}</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveBatchForm(event, '${batchId || ''}')" class="space-y-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">ব্যাচের নাম *</label>
+                        <input id="batch-name" type="text" required value="${batch.name}" placeholder="যেমন: এইচএসসি ২০২৬ (রসায়ন)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">দিন ও সময় *</label>
+                        <input id="batch-schedule" type="text" required value="${batch.schedule}" placeholder="যেমন: শনি, সোম, বুধ • বিকাল ৪:০০" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">মাসিক নির্ধারিত ফি (৳) *</label>
+                        <input id="batch-fee" type="number" required min="0" value="${batch.fee}" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white font-bold text-sm mt-2 shadow-sm hover:bg-brand-700">সংরক্ষণ করুন</button>
+                </form>
+            `);
+        }
+
+        function saveBatchForm(e, batchId) {
+            e.preventDefault();
+            const obj = {
+                name: document.getElementById('batch-name').value.trim(),
+                schedule: document.getElementById('batch-schedule').value.trim(),
+                fee: Number(document.getElementById('batch-fee').value)
+            };
+            if (batchId) {
+                const idx = state.data.batches.findIndex(b => b.id === batchId);
+                if (idx > -1) state.data.batches[idx] = { ...state.data.batches[idx], ...obj };
+                showToast('ব্যাচ আপডেট করা হয়েছে!');
+            } else {
+                const newId = generateId('b');
+                state.data.batches.push({ id: newId, ...obj });
+                state.attendanceBatchId = newId;
+                state.feeBatchId = newId;
+                state.examBatchId = newId;
+                showToast('নতুন ব্যাচ তৈরি হয়েছে!');
+            }
+            saveData();
+            closeModal();
+            renderApp();
+        }
+
+        function deleteBatch(batchId) {
+            const batch = getBatchById(batchId);
+            openModal(`
+                <div class="text-center space-y-3">
+                    <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
+                    <h3 class="text-lg font-bold text-slate-800">ব্যাচটি মুছে ফেলতে চান?</h3>
+                    <p class="text-sm text-slate-500"><strong>${batch ? batch.name : ''}</strong> এবং এর সকল শিক্ষার্থী মুছে ফেলা হবে।</p>
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <button onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">বাতিল</button>
+                        <button onclick="confirmDeleteBatch('${batchId}')" class="py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm">মুছে ফেলুন</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function confirmDeleteBatch(batchId) {
+            state.data.batches = state.data.batches.filter(b => b.id !== batchId);
+            state.data.students = state.data.students.filter(s => s.batchId !== batchId);
+            if (state.selectedBatchId === batchId) state.selectedBatchId = 'all';
+            saveData();
+            closeModal();
+            renderApp();
+            showToast('ব্যাচ মুছে ফেলা হয়েছে');
+        }
+
+        function openStudentModal(studentId = null) {
+            if (state.data.batches.length === 0) {
+                showToast('প্রথমে একটি ব্যাচ তৈরি করুন!');
+                return;
+            }
+            const defaultBatch = state.selectedBatchId !== 'all' ? state.selectedBatchId : state.data.batches[0].id;
+            const st = studentId ? getStudentById(studentId) : {
+                batchId: defaultBatch,
+                roll: '',
+                name: '',
+                phone: '',
+                guardianPhone: '',
+                fee: getBatchById(defaultBatch)?.fee || 1200
+            };
+
+            const batchOptions = state.data.batches.map(b => `<option value="${b.id}" data-fee="${b.fee}" ${b.id === st.batchId ? 'selected' : ''}>${b.name}</option>`).join('');
+
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">${studentId ? 'শিক্ষার্থীর তথ্য সম্পাদনা' : 'নতুন শিক্ষার্থী যুক্ত করুন'}</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveStudentForm(event, '${studentId || ''}')" class="space-y-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">ব্যাচ নির্বাচন *</label>
+                        <select id="st-batch" onchange="autoFillBatchFee(this)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            ${batchOptions}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">রোল/আইডি</label>
+                            <input id="st-roll" type="text" value="${st.roll || ''}" placeholder="০১" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">শিক্ষার্থীর নাম *</label>
+                            <input id="st-name" type="text" required value="${st.name}" placeholder="পূর্ণ নাম লিখুন" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">শিক্ষার্থীর মোবাইল</label>
+                            <input id="st-phone" type="tel" value="${st.phone || ''}" placeholder="017..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">অভিভাবকের মোবাইল *</label>
+                            <input id="st-gphone" type="tel" required value="${st.guardianPhone || ''}" placeholder="017..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">মাসিক টিউশন ফি (৳) *</label>
+                        <input id="st-fee" type="number" required min="0" value="${st.fee}" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">পোর্টাল লগইন PIN (ডিফল্ট: 1234)</label>
+                        <input id="st-pin" type="text" value="${st.pin || '1234'}" placeholder="যেমন: 1234" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white font-bold text-sm mt-2 shadow-sm hover:bg-brand-700">সংরক্ষণ করুন</button>
+                </form>
+            `);
+        }
+
+        function autoFillBatchFee(selectEl) {
+            const fee = selectEl.options[selectEl.selectedIndex].getAttribute('data-fee');
+            if (fee) document.getElementById('st-fee').value = fee;
+        }
+
+        function saveStudentForm(e, studentId) {
+            e.preventDefault();
+            const obj = {
+                batchId: document.getElementById('st-batch').value,
+                roll: document.getElementById('st-roll').value.trim(),
+                name: document.getElementById('st-name').value.trim(),
+                phone: document.getElementById('st-phone').value.trim(),
+                guardianPhone: document.getElementById('st-gphone').value.trim(),
+                fee: Number(document.getElementById('st-fee').value),
+                pin: document.getElementById('st-pin').value.trim() || '1234'
+            };
+
+            if (studentId) {
+                const idx = state.data.students.findIndex(s => s.id === studentId);
+                if (idx > -1) state.data.students[idx] = { ...state.data.students[idx], ...obj };
+                showToast('শিক্ষার্থীর তথ্য আপডেট হয়েছে!');
+            } else {
+                state.data.students.push({ id: generateId('s'), ...obj });
+                showToast('নতুন শিক্ষার্থী যুক্ত হয়েছে!');
+            }
+            saveData();
+            closeModal();
+            renderApp();
+        }
+
+        function deleteStudent(studentId) {
+            const st = getStudentById(studentId);
+            openModal(`
+                <div class="text-center space-y-3">
+                    <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
+                    <h3 class="text-lg font-bold text-slate-800">শিক্ষার্থীকে মুছে ফেলতে চান?</h3>
+                    <p class="text-sm text-slate-500"><strong>${st ? st.name : ''}</strong>-এর নাম তালিকা থেকে মুছে ফেলা হবে।</p>
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <button onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">বাতিল</button>
+                        <button onclick="confirmDeleteStudent('${studentId}')" class="py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm">মুছে ফেলুন</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function confirmDeleteStudent(studentId) {
+            state.data.students = state.data.students.filter(s => s.id !== studentId);
+            saveData();
+            closeModal();
+            renderApp();
+            showToast('শিক্ষার্থী মুছে ফেলা হয়েছে');
+        }
+
+        // Digital Receipt Modal
+        function openReceiptModal(studentId, monthKey) {
+            const st = getStudentById(studentId);
+            const batch = getBatchById(st.batchId);
+            const paid = getStudentPaidForMonth(studentId, monthKey);
+            const due = Math.max(0, Number(st.fee) - paid);
+            const payments = state.data.payments.filter(p => p.studentId === studentId && p.month === monthKey);
+            const lastPay = payments[payments.length - 1];
+
+            const receiptText = `🧾 *টিউশন ফি রসিদ — মোর্শেদ স্যার*\n--------------------------\nশিক্ষার্থী: ${st.name}\nব্যাচ: ${batch ? batch.name : ''}\nমাস: ${formatMonthLabel(monthKey)}\nনির্ধারিত ফি: ${formatCurrency(st.fee)}\nপরিশোধিত: ${formatCurrency(paid)}\nবকেয়া: ${formatCurrency(due)}\nমাধ্যম: ${lastPay ? lastPay.method : 'নগদ'}\nতারিখ: ${lastPay ? lastPay.date : getTodayISO()}\n--------------------------\nধন্যবাদান্তে,\nমোর্শেদ স্যার (রসায়ন)`;
+
+            const gPhone = (st.guardianPhone || st.phone || '').replace(/[^0-9]/g, '');
+
+            openModal(`
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-slate-800">ডিজিটাল ফি রসিদ</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-4 text-sm space-y-1.5 font-medium text-slate-700">
+                    <div class="text-center pb-2 border-b border-slate-200 mb-2">
+                        <p class="font-bold text-base text-brand-700">মোর্শেদ স্যার — রসায়ন</p>
+                        <p class="text-[11px] text-slate-500">মাসিক টিউশন ফি পরিশোধের রসিদ</p>
+                    </div>
+                    <p>শিক্ষার্থী: <span class="font-bold text-slate-900">${st.name}</span></p>
+                    <p>ব্যাচ: <span>${batch ? batch.name : ''}</span></p>
+                    <p>মাস: <span>${formatMonthLabel(monthKey)}</span></p>
+                    <p>মোট পরিশোধিত: <span class="font-bold text-emerald-700">${formatCurrency(paid)}</span></p>
+                    <p>বর্তমান বকেয়া: <span class="font-bold ${due > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatCurrency(due)}</span></p>
+                    <p>সর্বশেষ মাধ্যম: <span>${lastPay ? lastPay.method : 'নগদ'} (${lastPay ? lastPay.date : ''})</span></p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-4">
+                    <button onclick='copyTextToClipboard(${JSON.stringify(receiptText)}, "রসিদ কপি হয়েছে!")' class="py-2.5 rounded-xl bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4"></i> কপি করুন
+                    </button>
+                    <a href="https://wa.me/88${gPhone}?text=${encodeURIComponent(receiptText)}" target="_blank" class="py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i> WhatsApp এ পাঠান
+                    </a>
+                </div>
+            `);
+        }
+
+        // Settings & Backup Modal
+        function openSettingsModal() {
+            const examEnabled = Boolean(state.data.settings && state.data.settings.enableExams);
+            const profile = state.data.profile || { name: 'মোর্শেদ স্যার', title: 'সহকারী অধ্যাপক, রসায়ন বিভাগ', institution: 'সরকারি কলেজ', photo: '' };
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">সেটিংস ও ডেটা ব্যাকআপ</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="space-y-3">
+                    <!-- Teacher Profile & Photo Setup -->
+                    <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2.5 shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-brand-50 border border-brand-200 overflow-hidden shrink-0 flex items-center justify-center">
+                                ${profile.photo ? `<img src="${profile.photo}" alt="Profile" class="w-full h-full object-cover">` : `<i data-lucide="user" class="w-6 h-6 text-brand-600"></i>`}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-slate-800 truncate">${profile.name || 'মোর্শেদ স্যার'}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${profile.title || 'পদবি যুক্ত করুন'}</p>
+                                <p class="text-[10px] text-slate-400 truncate">${profile.institution || ''}</p>
+                            </div>
+                        </div>
+                        <button onclick="openProfileModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                            <i data-lucide="camera" class="w-4 h-4"></i> ছবি ও পরিচিতি পরিবর্তন করুন
+                        </button>
+                    </div>
+
+                    <!-- Optional Exams Module Toggle -->
+                    <div class="p-3.5 rounded-2xl bg-brand-50/70 border border-brand-100 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">পরীক্ষার নম্বর মডিউল (ঐচ্ছিক)</p>
+                            <p class="text-[11px] text-slate-500">চালু করলে নিচে "পরীক্ষা" ট্যাবটি দেখা যাবে।</p>
+                        </div>
+                        <button onclick="toggleExamsModule()" role="switch" aria-checked="${examEnabled}" class="w-12 h-7 rounded-full transition-colors relative shrink-0 ${examEnabled ? 'bg-brand-600' : 'bg-slate-300'}">
+                            <span class="block w-5 h-5 bg-white rounded-full shadow-xs absolute top-1 transition-all ${examEnabled ? 'left-6' : 'left-1'}"></span>
+                        </button>
+                    </div>
+
+                    <!-- Batch PDF / Notes Management -->
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <p class="text-xs font-bold text-slate-700">ব্যাচের পিডিএফ ও নোটস (শিক্ষার্থী পোর্টাল)</p>
+                        <p class="text-[11px] text-slate-500">শিক্ষার্থীরা পোর্টালে লগইন করে যে পিডিএফ/ড্রাইভ লিংকগুলো পাবে তা এখানে যোগ করুন।</p>
+                        <button onclick="openNotesManagerModal()" class="w-full py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                            <i data-lucide="file-plus-2" class="w-4 h-4"></i> পিডিএফ নোট যোগ / পরিচালনা করুন
+                        </button>
+                    </div>
+
+                    <!-- Notice Board & Suggestions Management -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="openNoticeManagerModal()" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex flex-col items-center justify-center gap-1 hover:bg-amber-100 transition">
+                            <i data-lucide="megaphone" class="w-4 h-4"></i>
+                            <span>নোটিশ বোর্ড</span>
+                        </button>
+                        <button onclick="openSuggestionsManagerModal()" class="p-3 rounded-2xl bg-brand-50 border border-brand-200 text-brand-800 text-xs font-bold flex flex-col items-center justify-center gap-1 hover:bg-brand-100 transition">
+                            <i data-lucide="message-square-text" class="w-4 h-4"></i>
+                            <span>পরামর্শ (${toBn((state.data.suggestions || []).length)})</span>
+                        </button>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <p class="text-xs font-bold text-slate-700">ডেটা এক্সপোর্ট ও ব্যাকআপ</p>
+                        <p class="text-[11px] text-slate-500">আপনার সব ব্যাচ, শিক্ষার্থী ও ফি-এর হিসাব Excel (CSV) অথবা ব্যাকআপ (JSON) হিসেবে ডাউনলোড করে রাখুন।</p>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="exportCSV()" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                                <i data-lucide="sheet" class="w-4 h-4"></i> CSV (Excel)
+                            </button>
+                            <button onclick="exportJSON()" class="py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                                <i data-lucide="download" class="w-4 h-4"></i> JSON ব্যাকআপ
+                            </button>
+                        </div>
+                        <label class="w-full py-2 mt-1 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-100">
+                            <i data-lucide="upload" class="w-4 h-4"></i> JSON রিস্টোর করুন
+                            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-100 space-y-2">
+                        <p class="text-xs font-bold text-rose-700">ডেটা রিসেট</p>
+                        <p class="text-[11px] text-rose-600">টেস্ট করার জন্য আবার স্যাম্পল ডেটা লোড করতে বা সব তথ্য মুছে ফেলতে নিচের বাটন ব্যবহার করুন।</p>
+                        <button onclick="resetToSampleData()" class="w-full py-2 rounded-xl bg-white border border-rose-300 text-rose-600 text-xs font-bold hover:bg-rose-100 transition">
+                            স্যাম্পল ডেটা রিসেট করুন
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function toggleExamsModule() {
+            if (!state.data.settings) state.data.settings = { enableExams: false };
+            state.data.settings.enableExams = !state.data.settings.enableExams;
+            saveData();
+            syncExamNavVisibility();
+            openSettingsModal();
+            renderApp();
+            showToast(state.data.settings.enableExams ? 'পরীক্ষার মডিউল চালু করা হয়েছে' : 'পরীক্ষার মডিউল বন্ধ রাখা হয়েছে');
+        }
+
+        function openProfileModal() {
+            const profile = state.data.profile || { name: 'মোর্শেদ স্যার', title: 'সহকারী অধ্যাপক, রসায়ন বিভাগ', institution: 'সরকারি কলেজ', photo: '' };
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">ছবি ও পরিচিতি</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveProfileForm(event)" class="space-y-3">
+                    <div class="flex flex-col items-center gap-2 pb-1">
+                        <div id="profile-preview-box" class="w-20 h-20 rounded-full bg-brand-50 border-2 border-brand-200 overflow-hidden flex items-center justify-center shadow-sm">
+                            ${profile.photo ? `<img src="${profile.photo}" alt="Preview" class="w-full h-full object-cover">` : `<i data-lucide="user" class="w-9 h-9 text-brand-500"></i>`}
+                        </div>
+                        <label class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200 cursor-pointer hover:bg-brand-100 transition">
+                            গ্যালারি থেকে ছবি নির্বাচন করুন
+                            <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden">
+                        </label>
+                        ${profile.photo ? `<button type="button" onclick="removeProfilePhoto()" class="text-[11px] font-semibold text-rose-600 hover:underline">ছবি সরিয়ে ফেলুন</button>` : ''}
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">আপনার নাম *</label>
+                        <input id="prof-name" type="text" required value="${profile.name || ''}" placeholder="যেমন: মোর্শেদ স্যার" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">পদবি ও বিভাগ</label>
+                        <input id="prof-title" type="text" value="${profile.title || ''}" placeholder="যেমন: সহকারী অধ্যাপক, রসায়ন বিভাগ" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">কলেজ / প্রতিষ্ঠানের নাম</label>
+                        <input id="prof-inst" type="text" value="${profile.institution || ''}" placeholder="যেমন: সরকারি কলেজ" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white font-bold text-sm mt-2 shadow-sm hover:bg-brand-700">সংরক্ষণ করুন</button>
+                </form>
+            `);
+        }
+
+        function handleProfilePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 240;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h) {
+                        if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+                    } else {
+                        if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    if (!state.data.profile) state.data.profile = {};
+                    state.data.profile.photo = dataUrl;
+                    saveData();
+                    const preview = document.getElementById('profile-preview-box');
+                    if (preview) preview.innerHTML = `<img src="${dataUrl}" alt="Preview" class="w-full h-full object-cover">`;
+                    renderApp();
+                    showToast('ছবি আপলোড হয়েছে!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeProfilePhoto() {
+            if (state.data.profile) state.data.profile.photo = '';
+            saveData();
+            openProfileModal();
+            renderApp();
+            showToast('ছবি সরিয়ে ফেলা হয়েছে');
+        }
+
+        function saveProfileForm(e) {
+            e.preventDefault();
+            if (!state.data.profile) state.data.profile = {};
+            state.data.profile.name = document.getElementById('prof-name').value.trim();
+            state.data.profile.title = document.getElementById('prof-title').value.trim();
+            state.data.profile.institution = document.getElementById('prof-inst').value.trim();
+            saveData();
+            closeModal();
+            renderApp();
+            showToast('পরিচিতি সফলভাবে সংরক্ষণ করা হয়েছে!');
+        }
+
+        function openNotesManagerModal() {
+            const batches = state.data.batches || [];
+            if (batches.length === 0) {
+                showToast('প্রথমে একটি ব্যাচ তৈরি করুন!');
+                return;
+            }
+            const batchOptions = batches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+            const notes = state.data.notes || [];
+            const notesListHtml = notes.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-3">এখনও কোনো পিডিএফ নোট যোগ করা হয়নি।</p>`
+                : notes.map(n => {
+                    const b = getBatchById(n.batchId);
+                    return `
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">${n.title}</p>
+                                <p class="text-[10px] text-slate-500 truncate">${b ? b.name : ''} • ${n.date}</p>
+                            </div>
+                            <button onclick="deleteBatchNote('${n.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 shrink-0 hover:bg-rose-100"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    `;
+                }).join('');
+
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">ব্যাচের পিডিএফ ও নোটস</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveBatchNoteForm(event)" class="space-y-3 mb-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">ব্যাচ নির্বাচন *</label>
+                        <select id="note-batch" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">${batchOptions}</select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">নোট / PDF এর শিরোনাম *</label>
+                        <input id="note-title" type="text" required placeholder="যেমন: অধ্যায়-২: গুণগত রসায়ন PDF" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">Google Drive / PDF লিংক *</label>
+                        <input id="note-url" type="url" required placeholder="https://drive.google.com/..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-xs shadow-sm hover:bg-brand-700">+ নোট যুক্ত করুন</button>
+                </form>
+                <div class="space-y-2 max-h-48 overflow-y-auto">${notesListHtml}</div>
+            `);
+        }
+
+        function saveBatchNoteForm(e) {
+            e.preventDefault();
+            if (!Array.isArray(state.data.notes)) state.data.notes = [];
+            state.data.notes.push({
+                id: generateId('n'),
+                batchId: document.getElementById('note-batch').value,
+                title: document.getElementById('note-title').value.trim(),
+                url: document.getElementById('note-url').value.trim(),
+                date: getTodayISO()
+            });
+            saveData();
+            openNotesManagerModal();
+            showToast('পিডিএফ নোট যুক্ত করা হয়েছে!');
+        }
+
+        function deleteBatchNote(noteId) {
+            state.data.notes = (state.data.notes || []).filter(n => n.id !== noteId);
+            saveData();
+            openNotesManagerModal();
+            showToast('পিডিএফ নোট মুছে ফেলা হয়েছে');
+        }
+
+        function openNoticeManagerModal() {
+            const batches = state.data.batches || [];
+            const batchOptions = `<option value="all">সকল ব্যাচ</option>` + batches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+            const notices = (state.data.notices || []).slice().reverse();
+            const listHtml = notices.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-3">কোনো নোটিশ প্রকাশিত হয়নি।</p>`
+                : notices.map(nt => {
+                    const bName = nt.batchId === 'all' ? 'সকল ব্যাচ' : (getBatchById(nt.batchId)?.name || 'ব্যাচ');
+                    return `
+                        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-2.5 flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800">${nt.title}</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5">${nt.body}</p>
+                                <p class="text-[10px] text-amber-700 font-semibold mt-1">${bName} • ${nt.date}</p>
+                            </div>
+                            <button onclick="deleteNotice('${nt.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 shrink-0 hover:bg-rose-100"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    `;
+                }).join('');
+
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">নোটিশ বোর্ড পরিচালনা</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveNoticeForm(event)" class="space-y-3 mb-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">কাদের জন্য নোটিশ?</label>
+                        <select id="notice-batch" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">${batchOptions}</select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">নোটিশের শিরোনাম *</label>
+                        <input id="notice-title" type="text" required placeholder="যেমন: আগামীকালের ক্লাস বন্ধ থাকবে" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">বিস্তারিত বিবরণ *</label>
+                        <textarea id="notice-body" rows="2" required placeholder="নোটিশের মূল বক্তব্য লিখুন..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold text-xs shadow-sm hover:bg-amber-600">নোটিশ প্রকাশ করুন</button>
+                </form>
+                <div class="space-y-2 max-h-48 overflow-y-auto">${listHtml}</div>
+            `);
+        }
+
+        function saveNoticeForm(e) {
+            e.preventDefault();
+            if (!Array.isArray(state.data.notices)) state.data.notices = [];
+            state.data.notices.push({
+                id: generateId('nt'),
+                batchId: document.getElementById('notice-batch').value,
+                title: document.getElementById('notice-title').value.trim(),
+                body: document.getElementById('notice-body').value.trim(),
+                date: getTodayISO()
+            });
+            saveData();
+            openNoticeManagerModal();
+            showToast('নোটিশ সফলভাবে প্রকাশ করা হয়েছে!');
+        }
+
+        function deleteNotice(noticeId) {
+            state.data.notices = (state.data.notices || []).filter(nt => nt.id !== noticeId);
+            saveData();
+            openNoticeManagerModal();
+            showToast('নোটিশ মুছে ফেলা হয়েছে');
+        }
+
+        function openSuggestionsManagerModal() {
+            const suggestions = (state.data.suggestions || []).slice().reverse();
+            const listHtml = suggestions.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-6">এখনও কোনো শিক্ষার্থী পরামর্শ পাঠায়নি।</p>`
+                : suggestions.map(sg => {
+                    const b = getBatchById(sg.batchId);
+                    return `
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-xs font-bold text-brand-700">${sg.studentName} ${b ? `(${b.name})` : ''}</p>
+                                <button onclick="deleteSuggestion('${sg.id}')" class="p-1 rounded-lg bg-rose-50 text-rose-600 shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                            <p class="text-xs text-slate-700 leading-relaxed">${sg.text}</p>
+                            <p class="text-[10px] text-slate-400">${sg.date}</p>
+                        </div>
+                    `;
+                }).join('');
+
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">শিক্ষার্থীদের পরামর্শ বক্স</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="space-y-2.5 max-h-80 overflow-y-auto">${listHtml}</div>
+            `);
+        }
+
+        function deleteSuggestion(id) {
+            state.data.suggestions = (state.data.suggestions || []).filter(sg => sg.id !== id);
+            saveData();
+            openSuggestionsManagerModal();
+            showToast('পরামর্শ মুছে ফেলা হয়েছে');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.batches) && Array.isArray(parsed.students)) {
+                        state.data = parsed;
+                        saveData();
+                        closeModal();
+                        renderApp();
+                        showToast('ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে!');
+                    } else {
+                        showToast('সঠিক ব্যাকআপ ফাইল নয়!');
+                    }
+                } catch (err) {
+                    showToast('ফাইলটি পড়া যায়নি!');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
+        // TAB 5: EXAMS & RESULTS (ঐচ্ছিক মডিউল)
+        // ==========================================
+        function getGradeFromPercent(pct) {
+            if (pct >= 80) return 'A+';
+            if (pct >= 70) return 'A';
+            if (pct >= 60) return 'A-';
+            if (pct >= 50) return 'B';
+            if (pct >= 40) return 'C';
+            if (pct >= 33) return 'D';
+            return 'F';
+        }
+
+        function renderExams() {
+            const batches = state.data.batches;
+            if (batches.length === 0) {
+                return `<div class="text-center py-12 text-slate-500 text-sm">প্রথমে একটি ব্যাচ তৈরি করুন।</div>`;
+            }
+            if (!state.examBatchId || !getBatchById(state.examBatchId)) {
+                state.examBatchId = batches[0].id;
+            }
+            const batchOptions = batches.map(b => `<option value="${b.id}" ${b.id === state.examBatchId ? 'selected' : ''}>${b.name}</option>`).join('');
+            const batchExams = (state.data.exams || []).filter(ex => ex.batchId === state.examBatchId);
+
+            if (state.selectedExamId) {
+                const exam = batchExams.find(ex => ex.id === state.selectedExamId);
+                if (exam) {
+                    const batch = getBatchById(exam.batchId);
+                    const students = state.data.students.filter(s => s.batchId === exam.batchId);
+                    const marksObj = exam.marks || {};
+
+                    const rowsHtml = students.length === 0
+                        ? `<p class="text-center py-6 text-slate-400 text-sm">এই ব্যাচে কোনো শিক্ষার্থী নেই।</p>`
+                        : students.map(st => {
+                            const val = marksObj[st.id] !== undefined ? marksObj[st.id] : '';
+                            const num = val !== '' ? Number(val) : null;
+                            const pct = (num !== null && exam.fullMarks > 0) ? Math.round((num / exam.fullMarks) * 100) : null;
+                            const grade = pct !== null ? getGradeFromPercent(pct) : '—';
+                            const gPhone = (st.guardianPhone || '').replace(/[^0-9]/g, '');
+                            const sPhone = (st.phone || '').replace(/[^0-9]/g, '');
+                            const shareText = `📊 *পরীক্ষার ফলাফল — মোর্শেদ স্যার*\n--------------------------\nপরীক্ষা: ${exam.title}\nব্যাচ: ${batch ? batch.name : ''}\nতারিখ: ${exam.date}\nশিক্ষার্থী: ${st.name}\nপ্রাপ্ত নম্বর: ${val !== '' ? toBn(val) : 'অনুপস্থিত'} / ${toBn(exam.fullMarks)}\nশতকরা: ${pct !== null ? toBn(pct) + '%' : '—'}\nগ্রেড: ${grade}\n--------------------------\nমোর্শেদ স্যার (রসায়ন)`;
+
+                            return `
+                                <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-sm text-slate-800 truncate">${st.roll ? st.roll + '. ' : ''}${st.name}</p>
+                                            <p class="text-[11px] text-slate-500">গ্রেড: <span class="font-bold text-brand-700">${grade}</span>${pct !== null ? ` (${toBn(pct)}%)` : ''}</p>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <input type="number" min="0" max="${exam.fullMarks}" value="${val}" onchange="updateExamMark('${exam.id}', '${st.id}', this.value)" placeholder="নম্বর" class="w-16 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                            <span class="text-xs text-slate-400 font-semibold">/${toBn(exam.fullMarks)}</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-end flex-wrap gap-1.5 pt-1.5 border-t border-slate-100">
+                                        <button onclick='copyTextToClipboard(${JSON.stringify(shareText)}, "ফলাফল কপি হয়েছে!")' class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> কপি</button>
+                                        ${sPhone ? `<a href="https://wa.me/88${sPhone}?text=${encodeURIComponent(shareText)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="message-circle" class="w-3 h-3"></i> শিক্ষার্থী WA</a>` : ''}
+                                        ${gPhone ? `<a href="https://wa.me/88${gPhone}?text=${encodeURIComponent(shareText)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold flex items-center gap-1"><i data-lucide="message-circle" class="w-3 h-3"></i> অভিভাবক WA</a>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+
+                    return `
+                        <div class="space-y-3 fade-in">
+                            <button onclick="selectExam('')" class="text-xs font-bold text-brand-700 flex items-center gap-1">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i> সকল পরীক্ষায় ফিরুন
+                            </button>
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-sm text-slate-800">${exam.title}</h3>
+                                    <p class="text-[11px] text-slate-500">${exam.date} • পূর্ণমান: ${toBn(exam.fullMarks)}</p>
+                                </div>
+                                <button onclick="deleteExam('${exam.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="space-y-2.5">${rowsHtml}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            const examsHtml = batchExams.length === 0
+                ? `<div class="text-center py-8 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-300">এই ব্যাচে এখনও কোনো পরীক্ষা যুক্ত করা হয়নি।</div>`
+                : batchExams.map(ex => `
+                    <div onclick="selectExam('${ex.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between cursor-pointer hover:border-brand-300 transition">
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-800">${ex.title}</h4>
+                            <p class="text-[11px] text-slate-500">${ex.date} • পূর্ণমান: ${toBn(ex.fullMarks)}</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                    </div>
+                `).join('');
+
+            return `
+                <div class="space-y-4 fade-in">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between gap-2">
+                        <select onchange="changeExamBatch(this.value)" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            ${batchOptions}
+                        </select>
+                        <button onclick="openExamModal()" class="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0 flex items-center gap-1">
+                            <i data-lucide="plus" class="w-4 h-4"></i> নতুন পরীক্ষা
+                        </button>
+                    </div>
+                    <div class="space-y-2.5">${examsHtml}</div>
+                </div>
+            `;
+        }
+
+        function changeExamBatch(id) { state.examBatchId = id; state.selectedExamId = ''; renderApp(); }
+        function selectExam(id) { state.selectedExamId = id; renderApp(); }
+
+        function openExamModal() {
+            const batchOptions = state.data.batches.map(b => `<option value="${b.id}" ${b.id === state.examBatchId ? 'selected' : ''}>${b.name}</option>`).join('');
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">নতুন পরীক্ষা যুক্ত করুন</h3>
+                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveExamForm(event)" class="space-y-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">ব্যাচ নির্বাচন *</label>
+                        <select id="ex-batch" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">${batchOptions}</select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">পরীক্ষার নাম *</label>
+                        <input id="ex-title" type="text" required placeholder="যেমন: মডেল টেস্ট-১ (জৈব রসায়ন)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">তারিখ *</label>
+                            <input id="ex-date" type="date" required value="${getTodayISO()}" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">পূর্ণমান *</label>
+                            <input id="ex-full" type="number" required min="1" value="50" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white font-bold text-sm mt-2 shadow-sm hover:bg-brand-700">সংরক্ষণ করুন</button>
+                </form>
+            `);
+        }
+
+        function saveExamForm(e) {
+            e.preventDefault();
+            const exam = {
+                id: generateId('ex'),
+                batchId: document.getElementById('ex-batch').value,
+                title: document.getElementById('ex-title').value.trim(),
+                date: document.getElementById('ex-date').value,
+                fullMarks: Number(document.getElementById('ex-full').value),
+                marks: {}
+            };
+            if (!Array.isArray(state.data.exams)) state.data.exams = [];
+            state.data.exams.push(exam);
+            state.examBatchId = exam.batchId;
+            state.selectedExamId = exam.id;
+            saveData();
+            closeModal();
+            renderApp();
+            showToast('নতুন পরীক্ষা তৈরি হয়েছে!');
+        }
+
+        function updateExamMark(examId, studentId, value) {
+            const exam = (state.data.exams || []).find(ex => ex.id === examId);
+            if (!exam) return;
+            if (!exam.marks) exam.marks = {};
+            if (value === '') {
+                delete exam.marks[studentId];
+            } else {
+                exam.marks[studentId] = Number(value);
+            }
+            saveData();
+            renderApp();
+        }
+
+        function deleteExam(examId) {
+            state.data.exams = (state.data.exams || []).filter(ex => ex.id !== examId);
+            state.selectedExamId = '';
+            saveData();
+            renderApp();
+            showToast('পরীক্ষা মুছে ফেলা হয়েছে');
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `morshed_sir_backup_${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON ব্যাকআপ ডাউনলোড হচ্ছে!');
+        }
+
+        function exportCSV() {
+            let csv = '\uFEFFরোল,নাম,ব্যাচ,শিক্ষার্থীর মোবাইল নম্বর,অভিভাবকের মোবাইল নম্বর,মাসিক ফি\n';
+            state.data.students.forEach(st => {
+                const b = getBatchById(st.batchId);
+                csv += `"${st.roll || ''}","${st.name}","${b ? b.name : ''}","${st.phone || ''}","${st.guardianPhone || ''}","${st.fee || 0}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `students_list_${getTodayISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Excel (CSV) ফাইল ডাউনলোড হচ্ছে!');
+        }
+
+        function resetToSampleData() {
+            state.data = getSampleData();
+            saveData();
+            closeModal();
+            renderApp();
+            showToast('স্যাম্পল ডেটা পুনরায় লোড করা হয়েছে!');
+        }
+
+        // ==========================================
+        // Initialize App on Load
+        // ==========================================
+        // Initialize App on Load (Safe for Preview & Mobile)
+        // ==========================================
+        function startMorshedApp() {
+            try {
+                loadData();
+                renderApp();
+                if (typeof window.initCloudSync === 'function') {
+                    window.initCloudSync();
+                }
+            } catch (err) {
+                console.error('App start error:', err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startMorshedApp);
+        } else {
+            startMorshedApp();
+        }
+    </script>
+</body>
+</html>
